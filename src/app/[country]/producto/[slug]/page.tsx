@@ -1,4 +1,3 @@
-import { getCatalog, getCatalogProduct } from '@/lib/products/catalog';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { Star, ShoppingCart, Shield, Truck, CheckCircle2, ChevronRight, Minus, Plus } from 'lucide-react';
@@ -6,6 +5,7 @@ import { SiteHeader } from '@/components/landing/site-header';
 import { SiteFooter } from '@/components/landing/site-footer';
 import { COUNTRY_CONFIGS, isCountryCode, type CountryCode } from '@/lib/countries';
 import { getProductPrice, getDiscountPercent } from '@/lib/products/mock-data';
+import { getCatalogProducts } from '@/lib/products/catalog';
 import { ProductCard } from '@/components/product/product-card';
 import { ProductDetailClient } from './detail-client';
 
@@ -14,9 +14,9 @@ interface PageProps {
 }
 
 export async function generateStaticParams() {
-  const countries = Object.keys(COUNTRY_CONFIGS).filter(isCountryCode);
+  const countries = Object.keys(COUNTRY_CONFIGS) as CountryCode[];
   return countries.flatMap((country) =>
-    getCatalog(country).map((product) => ({
+    getCatalogProducts(country).map((product) => ({
       country: country.toLowerCase(),
       slug: product.slug,
     }))
@@ -29,10 +29,10 @@ export default async function ProductDetailPage({ params }: PageProps) {
   if (!isCountryCode(country)) notFound();
   const countryCode = country as CountryCode;
 
-  const product = getCatalogProduct(countryCode, slug);
+  const product = getCatalogProducts(country).find((entry) => entry.slug === slug);
   if (!product) notFound();
 
-  const related = getCatalog(countryCode)
+  const related = getCatalogProducts(countryCode)
     .filter((p) => p.category === product.category && p.id !== product.id)
     .slice(0, 4);
 
@@ -49,9 +49,9 @@ export default async function ProductDetailPage({ params }: PageProps) {
         <nav className="mb-6 flex items-center gap-1 text-sm text-slate-500">
           <Link href="/" className="hover:text-blue-700">Inicio</Link>
           <ChevronRight className="h-3 w-3" />
-          <Link href={`/${countryCode.toLowerCase()}/productos`} className="hover:text-blue-700">Productos</Link>
+          <Link href="/productos" className="hover:text-blue-700">Productos</Link>
           <ChevronRight className="h-3 w-3" />
-          <Link href={`/${countryCode.toLowerCase()}/categorias/${product.category}`} className="hover:text-blue-700 capitalize">
+          <Link href={`/productos?categoria=${product.category}`} className="hover:text-blue-700 capitalize">
             {product.category}
           </Link>
           <ChevronRight className="h-3 w-3" />
@@ -122,10 +122,10 @@ function currencySymbol(currency: string): string {
 }
 
 export async function generateMetadata({ params }: PageProps) {
-  const { slug, country: rawCountry } = await params;
-  const countryCode = rawCountry.toUpperCase();
-  if (!isCountryCode(countryCode)) return {};
-  const product = getCatalogProduct(countryCode, slug);
+  const { country: rawCountry, slug } = await params;
+  const country = rawCountry.toUpperCase();
+  if (!isCountryCode(country)) return {};
+  const product = getCatalogProducts(country).find((entry) => entry.slug === slug);
   if (!product) return {};
   return {
     title: product.title,

@@ -1,9 +1,8 @@
-import { getCatalog } from '@/lib/products/catalog';
 import { notFound } from 'next/navigation';
 import { SiteHeader } from '@/components/landing/site-header';
 import { SiteFooter } from '@/components/landing/site-footer';
 import { COUNTRY_CONFIGS, isCountryCode, type CountryCode } from '@/lib/countries';
-import { MOCK_CATEGORIES } from '@/lib/products/mock-data';
+import { getCatalogCategories, getCatalogProducts } from '@/lib/products/catalog';
 import { ProductCatalogClient } from './catalog-client';
 
 interface PageProps {
@@ -22,7 +21,7 @@ export default async function ProductosPage({ params }: PageProps) {
   if (!isCountryCode(country)) notFound();
   const countryCode = country as CountryCode;
 
-  const products = getCatalog(countryCode);
+  const products = getCatalogProducts(countryCode);
 
   return (
     <>
@@ -38,7 +37,7 @@ export default async function ProductosPage({ params }: PageProps) {
         <ProductCatalogClient
           products={products}
           country={countryCode}
-          categories={MOCK_CATEGORIES}
+          categories={getCatalogCategories(countryCode)}
         />
       </main>
       <SiteFooter />

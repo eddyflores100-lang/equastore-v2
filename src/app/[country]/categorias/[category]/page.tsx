@@ -1,9 +1,8 @@
-import { getCatalog } from '@/lib/products/catalog';
 import { notFound } from 'next/navigation';
 import { SiteHeader } from '@/components/landing/site-header';
 import { SiteFooter } from '@/components/landing/site-footer';
 import { COUNTRY_CONFIGS, isCountryCode, type CountryCode } from '@/lib/countries';
-import { MOCK_CATEGORIES } from '@/lib/products/mock-data';
+import { getCatalogCategories, getCatalogProducts } from '@/lib/products/catalog';
 import { ProductCatalogClient } from '../../productos/catalog-client';
 
 export default async function CategoryPage({ params }: { params: Promise<{ country: string; category: string }> }) {
@@ -11,9 +10,10 @@ export default async function CategoryPage({ params }: { params: Promise<{ count
   const country = rawCountry.toUpperCase();
   if (!isCountryCode(country)) notFound();
   const countryCode = country as CountryCode;
-  const cat = MOCK_CATEGORIES.find(c => c.slug === category);
+  const categories = getCatalogCategories(countryCode);
+  const cat = categories.find(c => c.slug === category);
   if (!cat) notFound();
-  const products = getCatalog(countryCode).filter((product) => product.category === category);
+  const products = getCatalogProducts(countryCode).filter((product) => product.category === category);
   return (
     <>
       <SiteHeader />
@@ -21,7 +21,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ count
         <h1 className="text-3xl font-extrabold text-slate-900">{cat.name}</h1>
         <p className="mt-2 text-sm text-slate-500">{cat.description}</p>
         <div className="mt-6">
-          <ProductCatalogClient products={products} country={countryCode} categories={MOCK_CATEGORIES} />
+          <ProductCatalogClient products={products} country={countryCode} categories={categories} />
         </div>
       </main>
       <SiteFooter />
@@ -29,6 +29,6 @@ export default async function CategoryPage({ params }: { params: Promise<{ count
   );
 }
 export async function generateStaticParams() {
-  const countries = Object.keys(COUNTRY_CONFIGS);
-  return countries.flatMap(c => MOCK_CATEGORIES.map(cat => ({ country: c.toLowerCase(), category: cat.slug })));
+  const countries = Object.keys(COUNTRY_CONFIGS) as CountryCode[];
+  return countries.flatMap(c => getCatalogCategories(c).map(cat => ({ country: c.toLowerCase(), category: cat.slug })));
 }
