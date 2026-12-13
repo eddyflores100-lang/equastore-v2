@@ -1,9 +1,20 @@
 import type { CountryCode } from '@/lib/countries';
 import type { Product, ProductCategory } from '@/types/product';
 import importedEcuadorProducts from './dropi-ec.json';
+import mcpEcuadorProducts from './dropi-ecuador.json';
 import { MOCK_CATEGORIES, MOCK_PRODUCTS } from './mock-data';
 
-const ecuadorProducts: Product[] = importedEcuadorProducts;
+// Catálogo Ecuador = importador directo de Dropi (dropi-ec.json) + productos
+// publicados con el MCP de Dropi (dropi-ecuador.json). El importador gana en
+// caso de duplicado (mismo slug): lo publicado por MCP solo añade lo nuevo.
+const importedProducts: Product[] = importedEcuadorProducts;
+const mcpProducts: Product[] = mcpEcuadorProducts;
+const ecuadorProducts: Product[] = [
+  ...importedProducts,
+  ...mcpProducts.filter(
+    (product) => !importedProducts.some(({ slug }) => slug === product.slug),
+  ),
+];
 
 export function getCatalogProducts(country: CountryCode): Product[] {
   return country === 'EC' ? [...MOCK_PRODUCTS, ...ecuadorProducts] : MOCK_PRODUCTS;
