@@ -4,6 +4,12 @@ Multi-country dropshipping store for LATAM, powered by Dropi + dLocal + COD + cr
 
 Built with Next.js 16 + TypeScript + Tailwind + shadcn/ui + Prisma.
 
+## Start with the country model
+
+Compare the Ecuador and Colombia routes. The [Prisma schema](prisma/schema.prisma) models separate configurations for Ecuador, Colombia, Mexico, Chile, and Peru; the regional pathway lets one storefront represent more than one currency and integration setup.
+
+For development, follow the quickstart below with a local database and test credentials. The integration list describes the project scope, not a confirmation that each payment method or country is enabled in production. Do not place an order or attempt a real payment just to test the repository. If the country-routing pattern is useful, star the repo to find it again.
+
 ## 🌎 Multi-country
 
 - 🇪🇨 Ecuador (dropi.ec, USD)
